@@ -53,7 +53,7 @@ namespace ApiGRG.Models
         {
             return await _context.Categorias
             .Where(c => c.Destacada && !c.Eliminado)
-            .OrderBy(c => c.CategoriaID)
+            .OrderBy(c => c.FechaDestacada)
             .Take(4)
             .ToListAsync();
         }
@@ -73,7 +73,8 @@ namespace ApiGRG.Models
                 NombreProducto = vistaCategoria.NombreProducto.Trim().ToUpper(),
                 Descripcion = vistaCategoria.Descripcion?.Trim(),
                 Eliminado = vistaCategoria.Eliminado,
-                Destacada = vistaCategoria.Destacada
+                Destacada = vistaCategoria.Destacada,
+                FechaDestacada = vistaCategoria.Destacada ? DateTime.Now : null
             };
 
             // si el usuario eligió una imagen
@@ -115,6 +116,20 @@ namespace ApiGRG.Models
             categoria.NombreProducto = dto.NombreProducto.Trim().ToUpper();
             categoria.Descripcion = dto.Descripcion?.Trim();
             categoria.Eliminado = dto.Eliminado;
+
+            // Solo actualizamos FechaDestacada si el valor de Destacada CAMBIÓ.
+            // Esto es lo que evita que se reordenen las categorías que ya estaban destacadas.
+            if (dto.Destacada && !categoria.Destacada)
+            {
+                // Se acaba de marcar como destacada: va al final de la lista del inicio
+                categoria.FechaDestacada = DateTime.Now;
+            }
+            else if (!dto.Destacada && categoria.Destacada)
+            {
+                // Se acaba de desmarcar: limpiamos la fecha
+                categoria.FechaDestacada = null;
+            }
+            
             categoria.Destacada = dto.Destacada;
 
             string? imagenVieja = null;
@@ -146,7 +161,7 @@ namespace ApiGRG.Models
                     return NotFound();
                 }
 
-                throw; // la categoría existe, es otro conflicto de concurrencia: lo dejamos subir
+                throw; 
             }
             catch (DbUpdateException)
             {
@@ -236,9 +251,9 @@ namespace ApiGRG.Models
                     System.IO.File.Delete(ruta);
                 }
             }
-            catch(Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                
+
             }
         }
 

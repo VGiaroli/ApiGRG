@@ -180,6 +180,21 @@
     background: #f9fafb;
 }
 
+.invalid-feedback {
+    display: none;
+    color: #dc3545;
+    font-size: 0.82rem;
+    margin-top: 4px;
+}
+
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.dropzone.is-invalid {
+    border-color: #dc3545 !important;
+}
+
 /* ---------- Campos ---------- */
 .campo { margin-bottom: 1.1rem; }
 
