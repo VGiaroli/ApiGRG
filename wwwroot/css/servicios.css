@@ -514,7 +514,9 @@ button {
   resize: vertical;
 }
 
-.field input.is-invalid {
+.field input.is-invalid,
+.field select.is-invalid,
+.field textarea.is-invalid {
   border-bottom-color: var(--error);
 }
 
@@ -700,7 +702,7 @@ html { -webkit-text-size-adjust: 100%; }
   }
 }
 
-/* ---------- PASOS (solo celular) ---------- */
+/* ---------- PASOS (celular y PC) ---------- */
 .steps,
 .btn-next,
 .btn-back { display: none; }
@@ -729,7 +731,7 @@ html { -webkit-text-size-adjust: 100%; }
   border-radius: var(--radius);
 }
 
-/* El JS agrega .is-stepper al form solo en pantallas chicas */
+/* El JS agrega .is-stepper al form siempre (celular y PC) */
 .is-stepper .form-step:not(.is-current) { display: none; }
 
 .is-stepper .steps {
@@ -770,6 +772,15 @@ html { -webkit-text-size-adjust: 100%; }
 
 .form-actions .btn-next,
 .form-actions .btn-submit { flex: 1; }
+.form-actions .btn-back { flex: 0 0 auto; }
+
+.btn-back:hover { border-color: var(--white); }
+
+/* Cada paso termina con su último grupo sin la línea de abajo (queda más limpio en PC) */
+.is-stepper .form-step .form-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
 
 @media (max-width: 520px) {
   /* Compactar para que cada paso entre en una pantalla */
@@ -803,5 +814,3 @@ html { -webkit-text-size-adjust: 100%; }
   .btn-next,
   .btn-back { min-height: 48px; }
 }
-
-

@@ -62,6 +62,12 @@
     return normalizarTelefono(raw) !== null;
   }
 
+  // Teléfono completo, tal como lo escribe el cliente en el formulario público:
+  // 549 + característica + número (13 dígitos en total). Se aceptan espacios, guiones, paréntesis y +.
+  function telefonoCompleto(raw) {
+    return /^549\d{10}$/.test(String(raw || '').replace(/\D/g, ''));
+  }
+
   // Nombre y apellido juntos: al menos dos palabras y cada parte entra en la base (60).
   function nombreYApellido(v) {
     var p = partirNombre(v);
@@ -102,10 +108,25 @@
       msgReq: 'Ingresá el apellido.',
       msgFormato: 'El apellido solo puede tener letras.'
     },
+    // Datos del equipo (paso 1 del formulario público).
+    marca: {
+      req: true,
+      msgReq: 'Seleccioná la marca del equipo.'
+    },
+    modelo: {
+      req: true,
+      msgReq: 'Ingresá el modelo del equipo.'
+    },
     numero: {
       req: true, max: 20, test: /^[\d\s()+.-]+$/, fn: telefonoValido,
       msgReq: 'Ingresá el teléfono.',
       msgFormato: 'Escribí el teléfono con 10 dígitos, sin 0 ni 15 (ej: 11 4444-5555).'
+    },
+    // Teléfono del formulario público: el cliente escribe el número COMPLETO (con 549 y característica).
+    numeroCompleto: {
+      req: true, max: 20, test: /^[\d\s()+.-]+$/, fn: telefonoCompleto,
+      msgReq: 'Ingresá el teléfono.',
+      msgFormato: 'Escribí el número completo con 549 y la característica, sin 0 ni 15 (ej: 549 11 4444-5555).'
     },
     dni: {
       req: true, test: /^[1-9]\d{6,7}$/,
@@ -157,6 +178,7 @@
     validarTodo: validarTodo,
     normalizarTelefono: normalizarTelefono,
     telefonoValido: telefonoValido,
+    telefonoCompleto: telefonoCompleto,
     partirNombre: partirNombre
   };
 })(window);

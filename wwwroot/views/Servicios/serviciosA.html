@@ -163,8 +163,17 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label for="numero" class="form-label">Teléfono</label>
-                                        <input type="tel" id="numero" class="form-control" maxlength="20"
-                                            placeholder="Ej: 11-4444-5555">
+                                        <div class="input-group">
+                                            <input type="tel" id="numero" class="form-control" maxlength="20"
+                                                placeholder="Ej: 11-4444-5555">
+                                            <!-- Es un <a> (no un <button>) a propósito: el fieldset deshabilitado
+                                                 apaga los botones, pero no los links. Solo se ve en modo "ver". -->
+                                            <a id="btnWhatsappTel" class="btn btn-outline-success btn-wsp-icono d-none" href="#"
+                                                target="_blank" rel="noopener" title="Escribirle al cliente por WhatsApp"
+                                                aria-label="Escribirle al cliente por WhatsApp">
+                                                <span class="wsp-business-icon" aria-hidden="true"></span>
+                                            </a>
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
                                         <label for="dni" class="form-label">DNI</label>
@@ -227,9 +236,11 @@
                             <div id="accionesVer" class="d-flex flex-wrap gap-2 me-auto d-none">
                                 <button type="button" id="btnVisto" class="btn btn-outline-secondary"
                                     onclick="alternarVisto()"></button>
-                                <button type="button" id="btnWhatsapp" class="btn btn-outline-success"
-                                    onclick="enviarWhatsappActual()">
-                                    <i class="bi bi-whatsapp"></i> WhatsApp
+                                <button type="button" id="btnWhatsapp" class="btn btn-outline-success btn-wsp-icono"
+                                    onclick="enviarWhatsappActual()"
+                                    title="Enviar el resumen a WhatsApp Business (número de la empresa)"
+                                    aria-label="Enviar el resumen a WhatsApp Business (número de la empresa)">
+                                    <span class="wsp-business-icon" aria-hidden="true"></span>
                                 </button>
                                 <button type="button" id="btnEntrega" class="btn btn-success"
                                     onclick="alternarEntrega()"></button>

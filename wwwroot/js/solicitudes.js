@@ -1,4 +1,16 @@
+// Elementos fijos de la pantalla: se buscan una sola vez y se reutilizan.
+const ui = {};
+const IDS_UI = {
+    buscador: 'buscador', entrega: 'filtro-entrega', visto: 'filtro-visto', tipo: 'filtro-tipo',
+    desde: 'filtro-desde', hasta: 'filtro-hasta', contador: 'contador-solicitudes',
+    paginacion: 'paginacion', filasPagina: 'filas-por-pagina', limpiar: 'limpiar-filtros',
+    tabla: 'tabla-solicitudes'
+};
+// Se formatea con un solo formateador (crear uno por fila es lento).
+const formatoFecha = new Intl.DateTimeFormat('es-AR');
+
 document.addEventListener('DOMContentLoaded', function () {
+    Object.keys(IDS_UI).forEach(k => { ui[k] = document.getElementById(IDS_UI[k]); });
     configurarFiltros();
     obtenerSolicitudes();
 })
@@ -64,9 +76,9 @@ function mostrarCargando() {
     ).join('') + '</tr>';
 
     // Tantas filas de esqueleto como filas por página (máx. 10) para que la tabla no "salte" al cargar.
-    $("#tabla-solicitudes").html(fila.repeat(Math.min(filasPorPagina, 10)));
-    document.getElementById('paginacion').innerHTML = '';
-    document.getElementById('contador-solicitudes').textContent = 'Cargando solicitudes...';
+    ui.tabla.innerHTML = (fila.repeat(Math.min(filasPorPagina, 10)));
+    ui.paginacion.innerHTML = '';
+    ui.contador.textContent = 'Cargando solicitudes...';
 }
 
 // mostrarEsqueleto = false para recargas silenciosas (por ejemplo después de guardar)
@@ -79,18 +91,18 @@ function obtenerSolicitudes(mostrarEsqueleto = true) {
             return response.json();
         })
         .then(lista => {
-            solicitudes = lista;
+            solicitudes = lista.map(prepararSolicitud);
             cargando = false;
             aplicarFiltros();
         })
         .catch(error => {
             cargando = false;
             console.error("Error al obtener las solicitudes: ", error);
-            $("#tabla-solicitudes").html(
+            ui.tabla.innerHTML = (
                 "<tr><td colspan='8' class='table-message'>No se pudieron cargar las solicitudes. Revisá tu sesión e intentá de nuevo.</td></tr>"
             );
-            document.getElementById('paginacion').innerHTML = '';
-            document.getElementById('contador-solicitudes').textContent = 'No se pudieron cargar las solicitudes';
+            ui.paginacion.innerHTML = '';
+            ui.contador.textContent = 'No se pudieron cargar las solicitudes';
         });
 }
 
@@ -99,35 +111,44 @@ function obtenerSolicitudes(mostrarEsqueleto = true) {
 
 function configurarFiltros() {
     // Cuando cambia un filtro se vuelve a la página 1.
-    document.getElementById('buscador').addEventListener('input', cambioDeFiltro);
-    document.getElementById('filtro-entrega').addEventListener('change', cambioDeFiltro);
-    document.getElementById('filtro-visto').addEventListener('change', cambioDeFiltro);
-    document.getElementById('filtro-tipo').addEventListener('change', cambioDeFiltro);
+    let esperaBusqueda;
+    ui.buscador.addEventListener('input', function () {
+        clearTimeout(esperaBusqueda);
+        esperaBusqueda = setTimeout(cambioDeFiltro, 200);
+    });
+    ui.entrega.addEventListener('change', cambioDeFiltro);
+    ui.visto.addEventListener('change', cambioDeFiltro);
+    ui.tipo.addEventListener('change', cambioDeFiltro);
 
     // Rango de fechas: los dos campos y los atajos (Hoy, Últimos 7 días, Este mes).
-    document.getElementById('filtro-desde').addEventListener('change', cambioDeFecha);
-    document.getElementById('filtro-hasta').addEventListener('change', cambioDeFecha);
+    ui.desde.addEventListener('change', cambioDeFecha);
+    ui.hasta.addEventListener('change', cambioDeFecha);
     document.querySelector('.date-shortcuts').addEventListener('click', function (e) {
         const boton = e.target.closest('[data-rango]');
         if (!boton) return;
 
         const rango = rangoAtajo(boton.dataset.rango);
-        const yaActivo = document.getElementById('filtro-desde').value === rango.desde &&
-                         document.getElementById('filtro-hasta').value === rango.hasta;
+        const yaActivo = ui.desde.value === rango.desde &&
+                         ui.hasta.value === rango.hasta;
 
         // Segundo clic sobre el mismo atajo: quita el rango.
-        document.getElementById('filtro-desde').value = yaActivo ? '' : rango.desde;
-        document.getElementById('filtro-hasta').value = yaActivo ? '' : rango.hasta;
+        ui.desde.value = yaActivo ? '' : rango.desde;
+        ui.hasta.value = yaActivo ? '' : rango.hasta;
         cambioDeFecha();
     });
 
-    document.getElementById('filas-por-pagina').addEventListener('change', function () {
+    ui.tabla.addEventListener('click', function (e) {
+        const boton = e.target.closest('[data-ver]');
+        if (boton) verSolicitud(Number(boton.dataset.ver));
+    });
+
+    ui.filasPagina.addEventListener('change', function () {
         filasPorPagina = Number(this.value);
         cambioDeFiltro();
     });
 
     // Un solo listener para todos los botones del paginador.
-    document.getElementById('paginacion').addEventListener('click', function (e) {
+    ui.paginacion.addEventListener('click', function (e) {
         const boton = e.target.closest('[data-pagina]');
         if (!boton) return;
 
@@ -140,13 +161,13 @@ function configurarFiltros() {
     });
 
     // Limpiar vuelve a la vista inicial: solo las que están en proceso.
-    document.getElementById('limpiar-filtros').addEventListener('click', function () {
-        document.getElementById('buscador').value = '';
-        document.getElementById('filtro-entrega').value = 'EnProceso';
-        document.getElementById('filtro-visto').value = '';
-        document.getElementById('filtro-tipo').value = '';
-        document.getElementById('filtro-desde').value = '';
-        document.getElementById('filtro-hasta').value = '';
+    ui.limpiar.addEventListener('click', function () {
+        ui.buscador.value = '';
+        ui.entrega.value = 'EnProceso';
+        ui.visto.value = '';
+        ui.tipo.value = '';
+        ui.desde.value = '';
+        ui.hasta.value = '';
         cambioDeFecha();
     });
 }
@@ -176,8 +197,8 @@ function rangoAtajo(nombre) {
 
 // Cambió una fecha o un atajo: se actualizan los controles y se vuelve a la primera página.
 function cambioDeFecha() {
-    const desde = document.getElementById('filtro-desde');
-    const hasta = document.getElementById('filtro-hasta');
+    const desde = ui.desde;
+    const hasta = ui.hasta;
 
     // El calendario no deja elegir un "Hasta" anterior al "Desde" ni al revés.
     hasta.min = desde.value;
@@ -199,14 +220,24 @@ function normalizarTexto(t) {
     return String(t ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// Deja listo, una sola vez por solicitud, el texto donde se busca y el día (AAAA-MM-DD) para filtrar.
+function prepararSolicitud(s) {
+    s._buscar = normalizarTexto([
+        s.nombre, s.apellido, s.numero, s.dni, s.gmail,
+        s.localidad, s.marca, s.modelo, s.descripcion
+    ].join(' '));
+    s._dia = fechaISO(s.fechaCreacion);
+    return s;
+}
+
 function aplicarFiltros() {
     if (cargando) return;
-    const texto = normalizarTexto(document.getElementById('buscador').value.trim());
-    const entrega = document.getElementById('filtro-entrega').value; // '' = todas
-    const visto = document.getElementById('filtro-visto').value;     // '' | 'true' | 'false'
-    const tipo = document.getElementById('filtro-tipo').value;       // '' | 'mantenimiento' | 'inspeccion'
-    let desde = document.getElementById('filtro-desde').value;       // '' o AAAA-MM-DD
-    let hasta = document.getElementById('filtro-hasta').value;
+    const texto = normalizarTexto(ui.buscador.value.trim());
+    const entrega = ui.entrega.value; // '' = todas
+    const visto = ui.visto.value;     // '' | 'true' | 'false'
+    const tipo = ui.tipo.value;       // '' | 'mantenimiento' | 'inspeccion'
+    let desde = ui.desde.value;       // '' o AAAA-MM-DD
+    let hasta = ui.hasta.value;
     if (desde && hasta && desde > hasta) [desde, hasta] = [hasta, desde];  // si quedaron al revés, se dan vuelta
 
     // Las bajas anteriores (eliminado) siguen ocultas.
@@ -219,18 +250,13 @@ function aplicarFiltros() {
         if (tipo === 'inspeccion' && !s.tipoInspeccion) return false;
 
         if (desde || hasta) {
-            const dia = fechaISO(s.fechaCreacion);
+            const dia = s._dia;
             if (!dia) return false;
             if (desde && dia < desde) return false;
             if (hasta && dia > hasta) return false;
         }
 
-        if (!texto) return true;
-        const contenido = normalizarTexto([
-            s.nombre, s.apellido, s.numero, s.dni, s.gmail,
-            s.localidad, s.marca, s.modelo, s.descripcion
-        ].join(' '));
-        return contenido.includes(texto);
+        return !texto || s._buscar.includes(texto);
     });
 
     // Si la página actual ya no existe (por ejemplo, se terminó la última fila de la última página), se vuelve a la última.
@@ -247,7 +273,7 @@ function aplicarFiltros() {
         ? '0 de ' + vigentes.length + ' solicitudes'
         : (inicio + 1) + '–' + (inicio + pagina.length) + ' de ' + lista.length + ' solicitudes';
     if (lista.length !== vigentes.length) contador += ' (' + vigentes.length + ' en total)';
-    document.getElementById('contador-solicitudes').textContent = contador;
+    ui.contador.textContent = contador;
 }
 
 // Filtro o buscador modificado: se empieza otra vez desde la primera página.
@@ -260,7 +286,7 @@ function cambioDeFiltro() {
 
 function mostrarSolicitudes(listaSolicitudes) {
     if (listaSolicitudes.length === 0) {
-        $("#tabla-solicitudes").html(
+        ui.tabla.innerHTML = (
             "<tr><td colspan='8' class='table-message'>No hay solicitudes que coincidan con los filtros.</td></tr>"
         );
         return;
@@ -268,7 +294,7 @@ function mostrarSolicitudes(listaSolicitudes) {
 
     // Se arma todo el HTML y se inserta de una sola vez (más rápido que un append por fila).
     const filas = listaSolicitudes.map(function (s) {
-        let fecha = s.fechaCreacion ? new Date(s.fechaCreacion).toLocaleDateString('es-AR') : '';
+        let fecha = s.fechaCreacion ? formatoFecha.format(new Date(s.fechaCreacion)) : '';
         let equipo = [s.marca, s.modelo].filter(Boolean).join(' ');
 
         let tipos = '';
@@ -280,7 +306,7 @@ function mostrarSolicitudes(listaSolicitudes) {
         let confirmacion = badgeConfirmacion(s.confirmacion);
 
         let acciones =
-            "<button class='btn-action' title='Ver solicitud' onclick='verSolicitud(" + s.servicioID + ")'><i class='bi bi-eye'></i></button>";
+            "<button class='btn-action' title='Ver solicitud' data-ver='" + s.servicioID + "'><i class='bi bi-eye'></i></button>";
 
         return "<tr" + (s.visto ? "" : " class='fw-semibold'") + ">" +
             "<td>" + fecha + "</td>" +
@@ -294,7 +320,7 @@ function mostrarSolicitudes(listaSolicitudes) {
             "</tr>";
     });
 
-    $("#tabla-solicitudes").html(filas.join(''));
+    ui.tabla.innerHTML = (filas.join(''));
 }
 
 /* ---------------- Paginación ---------------- */
@@ -316,7 +342,7 @@ function paginasVisibles(actual, total) {
 }
 
 function mostrarPaginacion(totalPaginas) {
-    const ul = document.getElementById('paginacion');
+    const ul = ui.paginacion;
     if (totalPaginas <= 1) {
         ul.innerHTML = '';
         return;
@@ -364,6 +390,7 @@ function configurarModal(modoVer) {
     document.getElementById('resumenVer').classList.toggle('d-none', !modoVer);
     document.getElementById('accionesVer').classList.toggle('d-none', !modoVer);
     document.getElementById('btnGuardar').classList.toggle('d-none', modoVer);
+    document.getElementById('btnWhatsappTel').classList.toggle('d-none', !modoVer);
     if (modoVer) refrescarModal();
 }
 
@@ -372,7 +399,9 @@ function refrescarModal() {
     const s = solicitudActual;
     if (!s) return;
 
-    const fecha = s.fechaCreacion ? new Date(s.fechaCreacion).toLocaleDateString('es-AR') : '';
+    actualizarBotonWhatsapp(s);
+
+    const fecha = s.fechaCreacion ? formatoFecha.format(new Date(s.fechaCreacion)) : '';
     document.getElementById('resumenVer').innerHTML =
         badgeVisto(s.visto) + badgeConfirmacion(s.confirmacion) +
         (fecha ? "<span class='text-muted small ms-1'>Recibida el " + fecha + "</span>" : '');
@@ -444,10 +473,6 @@ function alternarEntrega() {
     if (!solicitudActual) return;
     const nuevo = entregaDe(solicitudActual) === 'EnProceso' ? 'Terminado' : 'EnProceso';
     cambiarConfirmacion(solicitudActual.servicioID, nuevo);
-}
-
-function enviarWhatsappActual() {
-    if (solicitudActual) enviarWhatsapp(solicitudActual.servicioID);
 }
 
 function cambiarVisto(id, visto) {
@@ -530,30 +555,74 @@ function normalizarTelefono(raw) {
     return ValidacionesServicio.normalizarTelefono(raw);
 }
 
-function enviarWhatsapp(id) {
-    const s = solicitudes.find(x => x.servicioID === id);
-    if (!s) return;
+// Número de WhatsApp de la empresa (el mismo que usa servicios.js): 549 + característica + número.
+const WHATSAPP_EMPRESA = '5493562453598';
 
+// Link de WhatsApp para un número y un texto.
+// En celular wa.me abre la app; en PC se abre WhatsApp Web directamente.
+function urlWhatsapp(tel, texto) {
+    const mensaje = encodeURIComponent(texto);
+    const esMovil = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    return esMovil
+        ? 'https://wa.me/' + tel + '?text=' + mensaje
+        : 'https://web.whatsapp.com/send?phone=' + tel + '&text=' + mensaje;
+}
+
+// Botón junto al teléfono: le escribe AL CLIENTE. Devuelve null si el teléfono no sirve.
+function armarLinkWhatsapp(s) {
     const tel = normalizarTelefono(s.numero);
-    if (!tel) {
-        Swal.fire({ icon: 'warning', text: 'Revisá el teléfono: no se pudo armar el link de WhatsApp.' });
-        return;
-    }
+    if (!tel) return null;
 
+    const nombre = [s.nombre, s.apellido].filter(Boolean).join(' ');
     const equipo = [s.marca, s.modelo].filter(Boolean).join(' ');
-    const resumen = 'Hola ' + s.nombre + ' ' + s.apellido +
+    return urlWhatsapp(tel, 'Hola ' + nombre +
         ', recibimos tu solicitud para *' + (equipo || 'tu equipo') + '*' +
         (s.descripcion ? '. Detalle: ' + s.descripcion : '') +
-        '. ¡Gracias!';
-    const texto = encodeURIComponent(resumen);
+        '. ¡Gracias!');
+}
 
-    const esMovil = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
-    const url = esMovil
-        ? 'https://wa.me/' + tel + '?text=' + texto
-        : 'https://web.whatsapp.com/send?phone=' + tel + '&text=' + texto;
+// Botón del pie: manda el resumen de la solicitud AL NÚMERO DE LA EMPRESA.
+function armarLinkWhatsappEmpresa(s) {
+    const tipos = [];
+    if (s.tipoArreglo) tipos.push('Mantenimiento');
+    if (s.tipoInspeccion) tipos.push('Inspección');
 
-    // Abrir primero y de forma síncrona para evitar que el navegador bloquee la pestaña.
-    window.open(url, '_blank', 'noopener');
+    const nombre = [s.nombre, s.apellido].filter(Boolean).join(' ');
+    const equipo = [s.marca, s.modelo].filter(Boolean).join(' ');
+    return urlWhatsapp(WHATSAPP_EMPRESA, [
+        'Solicitud de servicio N° ' + s.servicioID,
+        '*Cliente:* ' + nombre,
+        '*Teléfono:* ' + (s.numero || 'sin teléfono'),
+        '*Equipo:* ' + (equipo || 'sin especificar'),
+        '*Tipo:* ' + (tipos.length ? tipos.join(' y ') : 'sin especificar'),
+        '*Detalle:* ' + (s.descripcion || 'sin detalles')
+    ].join('\n'));
+}
+
+function enviarWhatsappActual() {
+    if (!solicitudActual) return;
+    window.open(armarLinkWhatsappEmpresa(solicitudActual), '_blank', 'noopener');
+}
+
+// Botón verde al lado del teléfono (en el modal del ojo). Solo se ve en modo "ver".
+function actualizarBotonWhatsapp(s) {
+    const boton = document.getElementById('btnWhatsappTel');
+    if (!boton) return;
+
+    const url = s ? armarLinkWhatsapp(s) : null;
+
+    if (url) {
+        boton.href = url;
+        boton.classList.remove('disabled');
+        boton.removeAttribute('aria-disabled');
+        boton.title = 'Escribirle al cliente por WhatsApp';
+    } else {
+        // Sin teléfono válido el botón queda apagado y sin link.
+        boton.removeAttribute('href');
+        boton.classList.add('disabled');
+        boton.setAttribute('aria-disabled', 'true');
+        boton.title = 'El teléfono no es válido para armar el link de WhatsApp';
+    }
 }
 
 /* ---------------- Agregar ---------------- */
