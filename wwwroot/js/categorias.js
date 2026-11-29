@@ -15,7 +15,6 @@ function mostrarCategorias(listaCategorias) {
     $.each(listaCategorias, function (index, categoria) {
         let estadoCategoria = categoria.eliminado ? 'Inactivo' : 'Activo'
 
-        // Si tiene imagen mostramos una miniatura, si no, un guion
         let imagen = categoria.imagenUrl
             ? "<img src='" + categoria.imagenUrl + "' alt='' style='height:50px; width:50px; object-fit:cover; border-radius:6px;'>"
             : "-";
@@ -24,19 +23,15 @@ function mostrarCategorias(listaCategorias) {
 
         let enInicio = categoria.destacada ? "<i class='bi bi-star-fill text-warning'></i>" : "-";
 
-        // Las columnas van en el mismo orden que el <thead> del HTML:
-        // Nombre | Descripción | Imagen | Estado | Action
         $("#tabla-categorias").append(
             "<tr>" +
             "<td>" + categoria.nombreProducto + "</td>" +
             "<td>" + descripcion.substring(0, 20).toLowerCase() + "..." + "</td>" +
             "<td>" + imagen + "</td>" +
             "<td>" + estadoCategoria + "</td>" +
-            "<td class='text-center'>" + enInicio + "</td>" +   // agregalo antes de la celda del estado
+            "<td class='text-center'>" + enInicio + "</td>" +
             "<td class='text-center'>" +
-            //Editar
             "<button class='btn-action' title='Editar' onclick='buscarCategoria(" + categoria.categoriaID + ")'><i class='bi bi-pencil-square'></i></button>" +
-            //Eliminar
             "<button class='btn-action btn-delete' title='Eliminar' onclick='confirmarEliminar(" + categoria.categoriaID + ")'><i class='bi bi-trash'></i></button>" +
             "</td>" +
             "</tr>"
@@ -64,16 +59,116 @@ function seleccionarImagen(input) {
     }
 }
 
+// ==========================================================
+// VALIDACIÓN DEL FORMULARIO
+// ==========================================================
+
+function marcarInvalido(input, idError) {
+    input.classList.add("is-invalid");
+    const error = document.getElementById(idError);
+    if (error) error.style.display = "block";
+}
+
+function marcarValido(input, idError) {
+    input.classList.remove("is-invalid");
+    const error = document.getElementById(idError);
+    if (error) error.style.display = "none";
+}
+
+function validarFormulario() {
+    let esValido = true;
+    const categoriaID = parseInt(document.getElementById("categoriaID").value) || 0;
+
+    // --- Nombre: obligatorio siempre ---
+    const nombreInput = document.getElementById("nombreProducto");
+    const nombre = nombreInput.value.trim();
+
+    if (!nombre) {
+        marcarInvalido(nombreInput, "error-nombreProducto");
+        esValido = false;
+    } else {
+        marcarValido(nombreInput, "error-nombreProducto");
+    }
+
+    // --- Descripción: obligatoria siempre, y con tope de 80 ---
+    const descripcionInput = document.getElementById("descripcion");
+    const descripcion = descripcionInput.value.trim();
+    const errorDescripcion = document.getElementById("error-descripcion");
+
+    if (!descripcion) {
+        errorDescripcion.textContent = "La descripción es obligatoria.";
+        marcarInvalido(descripcionInput, "error-descripcion");
+        esValido = false;
+    } else if (descripcion.length > 80) {
+        errorDescripcion.textContent = "La descripción no puede superar los 80 caracteres.";
+        marcarInvalido(descripcionInput, "error-descripcion");
+        esValido = false;
+    } else {
+        marcarValido(descripcionInput, "error-descripcion");
+    }
+
+    // --- Imagen: obligatoria solo al crear (categoriaID == 0) ---
+    const archivo = document.getElementById("imagenUrl").files[0];
+    const errorImagen = document.getElementById("error-imagenUrl");
+    const dropzone = document.querySelector(".dropzone");
+
+    if (!archivo && categoriaID === 0) {
+        errorImagen.textContent = "La imagen es obligatoria.";
+        errorImagen.style.display = "block";
+        if (dropzone) dropzone.classList.add("is-invalid");
+        esValido = false;
+    } else if (archivo) {
+        const extensionesPermitidas = [".jpg", ".jpeg", ".png", ".webp"];
+        const extension = "." + archivo.name.split(".").pop().toLowerCase();
+        const pesoMaximo = 2 * 1024 * 1024; // 2 MB
+
+        if (!extensionesPermitidas.includes(extension)) {
+            errorImagen.textContent = "Solo se permiten imágenes JPG, PNG o WEBP.";
+            errorImagen.style.display = "block";
+            if (dropzone) dropzone.classList.add("is-invalid");
+            esValido = false;
+        } else if (archivo.size > pesoMaximo) {
+            errorImagen.textContent = "La imagen no puede pesar más de 2 MB.";
+            errorImagen.style.display = "block";
+            if (dropzone) dropzone.classList.add("is-invalid");
+            esValido = false;
+        } else {
+            errorImagen.style.display = "none";
+            if (dropzone) dropzone.classList.remove("is-invalid");
+        }
+    } else {
+        // editando y no tocó la imagen: está bien, se mantiene la anterior
+        errorImagen.style.display = "none";
+        if (dropzone) dropzone.classList.remove("is-invalid");
+    }
+
+    return esValido;
+}
+
+function limpiarErroresFormulario() {
+    marcarValido(document.getElementById("nombreProducto"), "error-nombreProducto");
+    marcarValido(document.getElementById("descripcion"), "error-descripcion");
+    document.getElementById("error-imagenUrl").style.display = "none";
+    const dropzone = document.querySelector(".dropzone");
+    if (dropzone) dropzone.classList.remove("is-invalid");
+}
+
+// ==========================================================
+// GUARDAR (crear / editar)
+// ==========================================================
+
 function guardarRegistro() {
+    if (!validarFormulario()) {
+        return;
+    }
+
     let categoriaID = document.getElementById("categoriaID").value;
     let nombreProducto = document.getElementById("nombreProducto").value.trim().toUpperCase();
     let descripcion = document.getElementById("descripcion").value.trim();
     let eliminado = document.getElementById("eliminado").value === "true";
-    let archivo = document.getElementById("imagenUrl").files[0]; 
+    let archivo = document.getElementById("imagenUrl").files[0];
     let destacada = document.getElementById("destacada").checked;
 
-    // FormData es como un "sobre" que puede llevar texto Y archivos.
-    // Los nombres deben coincidir con las propiedades de CategoriaDto en C#.
     let formData = new FormData();
     formData.append("CategoriaID", categoriaID);
     formData.append("NombreProducto", nombreProducto);
@@ -84,9 +179,9 @@ function guardarRegistro() {
         formData.append("Imagen", archivo);
     }
 
-    // OJO: con FormData NO se escribe 'Content-Type' en los headers.
-    // El navegador lo agrega solo (y le suma un dato interno necesario).
-    if (categoriaID > 0) {
+    const esEdicion = categoriaID > 0;
+
+    if (esEdicion) {
         fetch(`${linkApi}/categorias/${categoriaID}`, {
             method: 'PUT',
             body: formData
@@ -97,6 +192,7 @@ function guardarRegistro() {
                     throw new Error(text || `Error ${response.status}`);
                 }
                 $('#modalRegistroCategoria').modal('hide');
+                mostrarExito("La categoría fue editada correctamente");
                 obtenerCategorias();
             })
             .catch(error => mostrarError("Error al editar la categoria", error))
@@ -112,21 +208,49 @@ function guardarRegistro() {
                     throw new Error(text || `Error ${response.status}`);
                 }
                 $('#modalRegistroCategoria').modal('hide');
+                mostrarExito("La categoría fue creada correctamente");
                 obtenerCategorias();
             })
             .catch(error => mostrarError("Error al crear una categoria", error));
     }
 }
 
-// Muestra el error en consola y también un aviso al usuario
+// Toast de éxito reutilizable (mismo estilo que ya usabas en eliminarCategoria)
+function mostrarExito(mensaje) {
+    Swal.fire({
+        text: mensaje,
+        icon: "success",
+        position: 'top-end',
+        toast: true,
+        timer: 3000,
+        timerProgressBar: true,
+        showConfirmButton: false
+    });
+}
+
+// Muestra el error en consola y también un aviso legible al usuario,
+// sin importar qué forma tenga el JSON que devolvió el servidor
 function mostrarError(titulo, error) {
     console.error(titulo + ": ", error);
 
-    // El servidor responde algo como {"message":"La imagen no puede pesar más de 2 MB."}
-    let mensaje = error.message;
+    let mensaje = "Ocurrió un error inesperado. Probá de nuevo.";
+
     try {
-        mensaje = JSON.parse(error.message).message || mensaje;
-    } catch (e) { /* no era JSON, dejamos el texto tal cual */ }
+        const data = JSON.parse(error.message);
+
+        if (data.message) {
+            // Nuestros BadRequest manuales: { message: "..." }
+            mensaje = data.message;
+        } else if (data.errors) {
+            // Validación automática de ASP.NET: { errors: { Campo: ["..."] } }
+            mensaje = Object.values(data.errors).flat().join("\n");
+        } else if (data.title) {
+            // ProblemDetails genérico (excepción no controlada)
+            mensaje = data.title;
+        }
+    } catch (e) {
+        // La respuesta no era JSON, dejamos el mensaje por defecto
+    }
 
     Swal.fire({ icon: "error", title: titulo, text: mensaje });
 }
@@ -149,7 +273,6 @@ function buscarCategoria(id) {
             document.getElementById("contenedorEstado").style.display = 'block';
             document.getElementById('modalTitulo').textContent = "Editar Categoria";
 
-            // Vaciamos el selector de archivo y mostramos la imagen que ya tiene
             document.getElementById("imagenUrl").value = "";
             const preview = document.getElementById("imagenPreview");
             if (categoria.imagenUrl) {
@@ -159,6 +282,9 @@ function buscarCategoria(id) {
                 preview.src = "";
                 preview.style.display = "none";
             }
+
+            actualizarContador();
+            limpiarErroresFormulario();
 
             $("#modalRegistroCategoria").modal("show");
         })
@@ -185,15 +311,7 @@ function eliminarCategoria(id) {
         method: 'DELETE',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
     }).then(() => {
-        Swal.fire({
-            text: "La categoria fue eliminada correctamente",
-            icon: "success",
-            position: 'top-end',
-            toast: true,
-            timer: 3000,
-            timerProgressBar: true,
-            showConfirmButton: false
-        });
+        mostrarExito("La categoria fue eliminada correctamente");
         obtenerCategorias();
     })
         .catch(error => console.error("Error al eliminar la categoria: ", error))
@@ -214,23 +332,22 @@ function limpiarFormulario() {
     document.getElementById('imagenPreview').style.display = 'none';
     document.getElementById('contenedorEstado').style.display = 'none';
     document.getElementById('modalTitulo').textContent = "Agregar Categoria";
+
+    actualizarContador();
+    limpiarErroresFormulario();
 }
 
 // Se ejecuta al tocar el interruptor "Mostrar en el inicio".
-// Si ya hay 4 categorías en el inicio, avisa y deja el interruptor apagado.
 async function verificarLimiteDestacadas(checkbox) {
-    if (!checkbox.checked) return;   // si lo está apagando, no hay nada que validar
+    if (!checkbox.checked) return;
 
-    // ID de la categoría que se está editando (0 si es una nueva)
     const idActual = parseInt(document.getElementById("categoriaID").value) || 0;
 
     try {
         const res = await fetch(`${linkApi}/categorias/destacadas`);
-        if (!res.ok) return;   // si falla la consulta, igual valida la API al guardar
+        if (!res.ok) return;
 
         const destacadas = await res.json();
-
-        // Excluimos a la categoría que estamos editando: si ya estaba en el inicio, no cuenta contra sí misma
         const otras = destacadas.filter(c => c.categoriaID !== idActual);
 
         if (otras.length >= 4) {
@@ -248,3 +365,31 @@ async function verificarLimiteDestacadas(checkbox) {
         console.error("Error al verificar las categorías del inicio", error);
     }
 }
+
+// Limpia el error de "nombre" apenas el usuario empieza a escribir
+document.addEventListener('DOMContentLoaded', function () {
+    const nombreInput = document.getElementById("nombreProducto");
+    if (nombreInput) {
+        nombreInput.addEventListener("input", function () {
+            if (this.value.trim()) {
+                marcarValido(this, "error-nombreProducto");
+            }
+        });
+    }
+
+    const descripcionInput = document.getElementById("descripcion");
+    if (descripcionInput) {
+        descripcionInput.addEventListener("input", function () {
+            if (this.value.trim().length <= 80) {
+                marcarValido(this, "error-descripcion");
+            }
+        });
+    }
+
+    const imagenInput = document.getElementById("imagenUrl");
+    if (imagenInput) {
+        imagenInput.addEventListener("change", function () {
+            document.getElementById("error-imagenUrl").style.display = "none";
+        });
+    }
+});

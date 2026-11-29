@@ -20,13 +20,10 @@
 <body>
     <div id="navbar-placeholder"></div>
 
-
     <div class="admin-main">
 
-        <!-- Contenido de tu página -->
         <main class="container-fluid px-4 py-4">
 
-            <!-- Button trigger modal -->
             <div class="page-head">
                 <div>
                     <h1>Categoria</h1>
@@ -36,7 +33,6 @@
                     <i class="bi bi-plus-lg" aria-hidden="true"></i>
                     Agregar
                 </button>
-                
             </div>
 
             <hr class="hr-abajoTitulo">
@@ -59,7 +55,6 @@
                     </table>
                 </div>
             </div>
-
 
             <!-- Modal -->
             <div class="modal fade" id="modalRegistroCategoria" data-bs-backdrop="static" data-bs-keyboard="false"
@@ -87,7 +82,6 @@
                                     <label class="campo-label" for="imagenUrl">Imagen</label>
 
                                     <div class="dropzone">
-                                        <!-- El input cubre toda la zona (invisible): sirve para hacer clic y para arrastrar -->
                                         <input type="file" id="imagenUrl" title=""
                                             accept="image/jpeg,image/png,image/webp" onchange="seleccionarImagen(this)">
 
@@ -103,6 +97,9 @@
                                     </div>
 
                                     <p class="campo-ayuda">JPG, PNG o WEBP · máx. 2 MB. Mejor si es vertical.</p>
+                                    <div class="invalid-feedback" id="error-imagenUrl" style="display:none;">
+                                        La imagen no cumple los requisitos.
+                                    </div>
                                 </div>
 
                                 <!-- Columna derecha: datos -->
@@ -112,6 +109,9 @@
                                         <label class="campo-label" for="nombreProducto">Nombre</label>
                                         <input type="text" id="nombreProducto" class="form-control"
                                             placeholder="Ej: Gaming">
+                                        <div class="invalid-feedback" id="error-nombreProducto">
+                                            El nombre del producto es obligatorio.
+                                        </div>
                                     </div>
 
                                     <div class="campo">
@@ -122,6 +122,9 @@
                                         <textarea id="descripcion" class="form-control" rows="2" maxlength="80"
                                             placeholder="Ej: Consolas, joysticks y periféricos"
                                             oninput="actualizarContador()"></textarea>
+                                        <div class="invalid-feedback" id="error-descripcion">
+                                            La descripción no puede superar los 80 caracteres.
+                                        </div>
                                     </div>
 
                                     <!-- Mostrar en el inicio -->
