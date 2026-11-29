@@ -53,10 +53,10 @@
 
     <header class="hero-header">
       <img src="/img/logoGRG.jpg" alt="GRG Servicio Técnico" class="hero-logo" width="64" height="64">
-      <div class="hero-brand">
+      <!-- <div class="hero-brand">
         <span class="hero-brand-name">GRG</span>
         <span class="hero-brand-sub">Servicio técnico</span>
-      </div>
+      </div> -->
       <h1 class="hero-header-title">¿Qué le pasa a tu equipo?</h1>
       <p class="hero-lede">Elegí el tipo de atención que necesitás y dejanos los datos del equipo. Te contactamos para
         coordinar el resto.</p>
@@ -149,7 +149,7 @@
           aria-expanded="false">Abrir formulario</button>
       </div>
 
-      <div class="map-container">
+      <!-- <div class="map-container">
         <div class="map-placeholder">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -158,7 +158,7 @@
           </svg>
           <span>Mapa de ubicación</span>
         </div>
-      </div>
+      </div> -->
     </div>
   </section>
 
@@ -170,153 +170,152 @@
       <span class="form-tag mono">Formulario de servicio</span>
 
       <form id="serviceForm" novalidate>
-<ol class="steps" aria-label="Progreso del formulario">
-  <li class="steps-item is-current"><span>1</span> Tu equipo</li>
-  <li class="steps-item"><span>2</span> Tus datos</li>
-</ol>
+        <ol class="steps" aria-label="Progreso del formulario">
+          <li class="steps-item is-current"><span>1</span> Tu equipo</li>
+          <li class="steps-item"><span>2</span> Tus datos</li>
+        </ol>
 
-<div class="form-step is-current" data-step="1">  
- <div class="form-group">
-          <div class="form-group-head">
-            <span class="form-group-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <path d="M4 9h16" />
-              </svg>
-            </span>
-            <span class="form-group-label">Tu equipo</span>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="marca">Marca</label>
-              <select id="marca" name="marca">
-                <option value="">Seleccionar marca</option>
-                <option value="Samsung">Samsung</option>
-                <option value="LG">LG</option>
-                <option value="Apple">Apple</option>
-                <option value="Sony">Sony</option>
-                <option value="Otro">Otro</option>
-              </select>
+        <div class="form-step is-current" data-step="1">
+          <div class="form-group">
+            <div class="form-group-head">
+              <span class="form-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <path d="M4 9h16" />
+                </svg>
+              </span>
+              <span class="form-group-label">Tu equipo</span>
             </div>
 
-            <div class="field">
-              <label for="modelo">Modelo</label>
-              <input type="text" id="modelo" name="modelo" placeholder="Ej: RT38">
+            <div class="field-row">
+              <div class="field">
+                <label for="marca">Marca</label>
+                <select id="marca" name="marca">
+                  <option value="">Seleccionar marca</option>
+                  <option value="Samsung">Samsung</option>
+                  <option value="LG">LG</option>
+                  <option value="Apple">Apple</option>
+                  <option value="Sony">Sony</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" name="modelo" placeholder="Ej: RT38">
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <div class="form-group-head">
-            <span class="form-group-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M4 6h6M4 12h6M4 18h6" />
-                <path d="m14 6 2 2 4-4" />
-                <path d="m14 16 2 2 4-4" />
-              </svg>
-            </span>
-            <span class="form-group-label">Tipo de atención</span>
-          </div>
+          <div class="form-group">
+            <div class="form-group-head">
+              <span class="form-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M4 6h6M4 12h6M4 18h6" />
+                  <path d="m14 6 2 2 4-4" />
+                  <path d="m14 16 2 2 4-4" />
+                </svg>
+              </span>
+              <span class="form-group-label">Tipo de atención</span>
+            </div>
 
-          <fieldset class="field checks-field">
-            <legend class="sr-only">¿Qué necesitás?</legend>
+            <fieldset class="field checks-field">
+              <legend class="sr-only">¿Qué necesitás?</legend>
             <div class="checks">
               <div class="check-item">
-                <input type="checkbox" id="arreglo" name="arreglo">
-                <label for="arreglo">Mantenimiento</label>
+                  <input type="checkbox" id="arreglo" name="arreglo">
+                  <label for="arreglo">Mantenimiento</label>
               </div>
               <div class="check-item">
-                <input type="checkbox" id="inspeccion" name="inspeccion">
-                <label for="inspeccion">Inspección</label>
+                  <input type="checkbox" id="inspeccion" name="inspeccion">
+                  <label for="inspeccion">Inspección</label>
               </div>
             </div>
-            <span class="field-error" id="tipoAtencionError" role="alert" hidden></span>
-          </fieldset>
-        </div>
-
-        <div class="form-group">
-          <div class="form-group-head">
-            <span class="form-group-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M6 3h9l3 3v15H6z" />
-                <path d="M15 3v3h3" />
-                <path d="M9 12h6M9 16h6" />
-              </svg>
-            </span>
-            <span class="form-group-label">Contanos qué pasa</span>
+              <span class="field-error" id="tipoAtencionError" role="alert" hidden></span>
+            </fieldset>
           </div>
 
-          <div class="field">
-            <label for="descripcion">Descripción</label>
-            <textarea id="descripcion" name="descripcion" placeholder="Contanos qué pasa"></textarea>
-          </div>
-        </div>
-</div>
-       
-<div class="form-step" data-step="2">
- <div class="form-group">
-          <div class="form-group-head">
-            <span class="form-group-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
-              </svg>
-            </span>
-            <span class="form-group-label">Tus datos</span>
-          </div>
+          <div class="form-group">
+            <div class="form-group-head">
+              <span class="form-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M6 3h9l3 3v15H6z" />
+                  <path d="M15 3v3h3" />
+                  <path d="M9 12h6M9 16h6" />
+                </svg>
+              </span>
+              <span class="form-group-label">Contanos qué pasa</span>
+            </div>
 
-          <div class="field-row">
             <div class="field">
-  <label for="nombre">Nombre y apellido</label>
-  <input type="text" id="nombre" name="nombre" required maxlength="100" autocomplete="name" placeholder="Ej: Juan Pérez">
-</div>
-            <!-- <div class="field">
+              <label for="descripcion">Descripción</label>
+              <textarea id="descripcion" name="descripcion" placeholder="Contanos qué pasa"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-step" data-step="2">
+          <div class="form-group">
+            <div class="form-group-head">
+              <span class="form-group-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+                </svg>
+              </span>
+              <span class="form-group-label">Tus datos</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="nombre">Nombre y apellido</label>
+                <input type="text" id="nombre" name="nombre" required maxlength="100" autocomplete="name" placeholder="Ej: Juan Pérez">
+              </div>
+              <!-- <div class="field">
               <label for="nombre">Nombre</label>
               <input type="text" id="nombre" name="nombre" required maxlength="60" autocomplete="given-name" placeholder="Ej: Juan">
-            </div> -->
-            <!-- <div class="field">
-              <label for="apellido">Apellido</label>
-              <input type="text" id="apellido" name="apellido" required maxlength="60" autocomplete="family-name" placeholder="Ej: Pérez">
-            </div> -->
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="numero">Teléfono</label>
-              <input type="tel" id="numero" inputmode="tel" name="numero" required maxlength="20" autocomplete="tel" placeholder="Ej: 11 4444-5555 (sin 0 ni 15)">
+              </div> -->
+              <!-- <div class="field">
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" name="apellido" required maxlength="60" autocomplete="family-name" placeholder="Ej: Pérez">
+              </div> -->
             </div>
-            <div class="field">
-              <label for="dni">DNI</label>
-              <input type="text" id="dni" inputmode="numeric" autocomplete="off" name="dni" inputmode="numeric" maxlength="8" placeholder="Ej: 32111122">
+
+            <div class="field-row">
+              <div class="field">
+                <label for="numero">Teléfono (con 549 y característica)</label>
+                <input type="tel" id="numero" inputmode="tel" name="numero" required maxlength="20" autocomplete="tel" placeholder="Ej: 549 11 4444-5555">
+              </div>
+              <div class="field">
+                <label for="dni">DNI</label>
+                <input type="text" id="dni" inputmode="numeric" autocomplete="off" name="dni" maxlength="8" placeholder="Ej: 32111122">
+              </div>
             </div>
-          </div>
 
-          <div class="field">
-            <label for="email">Email</label>
-            <input type="email" id="email" inputmode="email" name="email" maxlength="100" autocomplete="email" placeholder="Ej: juan.perez@gmail.com">
-          </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" inputmode="email" name="email" maxlength="100" autocomplete="email" placeholder="Ej: juan.perez@gmail.com">
+            </div>
 
-          <div class="field">
-            <label for="localidad">Localidad</label>
-            <input type="text" id="localidad" name="localidad" maxlength="80" autocomplete="address-level2" placeholder="Ej: CABA">
+            <div class="field">
+              <label for="localidad">Localidad</label>
+              <input type="text" id="localidad" name="localidad" maxlength="80" autocomplete="address-level2" placeholder="Ej: CABA">
+            </div>
           </div>
         </div>
-</div>
-       
 
-       <div class="submit-wrap">
-  <div class="form-actions">
-    <button type="button" class="btn-back" id="stepBack">Atrás</button>
-    <button type="button" class="btn-next" id="stepNext">Siguiente</button>
-    <button type="submit" class="btn-submit">Enviar solicitud</button>
-  </div>
-  <p id="serviceSubmitError" class="submit-error" role="alert" hidden></p>
-</div>
+        <div class="submit-wrap">
+          <div class="form-actions">
+            <button type="button" class="btn-back" id="stepBack">Atrás</button>
+            <button type="button" class="btn-next" id="stepNext">Siguiente</button>
+            <button type="submit" class="btn-submit">Enviar solicitud</button>
+          </div>
+          <p id="serviceSubmitError" class="submit-error" role="alert" hidden></p>
+        </div>
       </form>
 
       <div id="confirm" role="status" aria-live="polite" tabindex="-1" hidden>
