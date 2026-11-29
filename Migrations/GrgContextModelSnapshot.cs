@@ -38,6 +38,9 @@ namespace ApiGRG.Migrations
                     b.Property<bool>("Eliminado")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("FechaDestacada")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ImagenUrl")
                         .HasColumnType("nvarchar(max)");
 
@@ -106,6 +109,47 @@ namespace ApiGRG.Migrations
                     b.ToTable("MiembroEquipos");
                 });
 
+            modelBuilder.Entity("ApiGRG.Models.MovimientoStock", b =>
+                {
+                    b.Property<int>("MovimientoStockID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovimientoStockID"));
+
+                    b.Property<int?>("CantidadAnterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadNueva")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Diferencia")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ProductoID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("MovimientoStockID");
+
+                    b.HasIndex("ProductoID");
+
+                    b.ToTable("MovimientosStock");
+                });
+
             modelBuilder.Entity("ApiGRG.Models.Producto", b =>
                 {
                     b.Property<int>("ProductoID")
@@ -143,8 +187,8 @@ namespace ApiGRG.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .IsRowVersion()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
@@ -163,47 +207,6 @@ namespace ApiGRG.Migrations
                     b.HasIndex("CategoriaID");
 
                     b.ToTable("Productos");
-                });
-
-            modelBuilder.Entity("ApiGRG.Models.MovimientoStock", b =>
-                {
-                    b.Property<int>("MovimientoStockID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MovimientoStockID"));
-
-                    b.Property<int>("CantidadNueva")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CantidadAnterior")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Diferencia")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("FechaUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Motivo")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<int>("ProductoID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Tipo")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UsuarioId")
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("MovimientoStockID");
-
-                    b.HasIndex("ProductoID");
-
-                    b.ToTable("MovimientosStock");
                 });
 
             modelBuilder.Entity("ApiGRG.Models.ProductoColor", b =>
@@ -525,17 +528,6 @@ namespace ApiGRG.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("ApiGRG.Models.Producto", b =>
-                {
-                    b.HasOne("ApiGRG.Models.Categoria", "Categoria")
-                        .WithMany("Productos")
-                        .HasForeignKey("CategoriaID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Categoria");
-                });
-
             modelBuilder.Entity("ApiGRG.Models.MovimientoStock", b =>
                 {
                     b.HasOne("ApiGRG.Models.Producto", "Producto")
@@ -545,6 +537,17 @@ namespace ApiGRG.Migrations
                         .IsRequired();
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("ApiGRG.Models.Producto", b =>
+                {
+                    b.HasOne("ApiGRG.Models.Categoria", "Categoria")
+                        .WithMany("Productos")
+                        .HasForeignKey("CategoriaID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("ApiGRG.Models.ProductoColor", b =>
@@ -635,11 +638,11 @@ namespace ApiGRG.Migrations
 
             modelBuilder.Entity("ApiGRG.Models.Producto", b =>
                 {
+                    b.Navigation("MovimientosStock");
+
                     b.Navigation("ProductoColores");
 
                     b.Navigation("ProductoCuotas");
-
-                    b.Navigation("MovimientosStock");
                 });
 #pragma warning restore 612, 618
         }
