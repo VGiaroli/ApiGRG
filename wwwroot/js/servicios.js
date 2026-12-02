@@ -38,7 +38,7 @@
   var CAMPOS_PASO_1 = ['marca', 'modelo'];
   var CAMPOS_PASO_2 = ['nombre', 'numero', 'dni', 'email', 'localidad'];
   var CAMPOS = CAMPOS_PASO_1.concat(CAMPOS_PASO_2);
-  var REGLA_DE = { nombre: 'nombreCompleto', numero: 'numeroCompleto' };
+  var REGLA_DE = { nombre: 'nombreCompleto', numero: 'numeroCliente' };
 
 
   document.addEventListener('DOMContentLoaded', init);

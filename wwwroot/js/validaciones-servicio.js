@@ -62,10 +62,12 @@
     return normalizarTelefono(raw) !== null;
   }
 
-  // Teléfono completo, tal como lo escribe el cliente en el formulario público:
-  // 549 + característica + número (13 dígitos en total). Se aceptan espacios, guiones, paréntesis y +.
-  function telefonoCompleto(raw) {
-    return /^549\d{10}$/.test(String(raw || '').replace(/\D/g, ''));
+  // Teléfono del formulario público: cualquier característica de Argentina + el resto del número.
+  // Son 10 dígitos en total, sin 0, sin 15 y sin 549 (ej: 3562 45-3598 o 11 4444-5555).
+  // Todas las características argentinas empiezan con 1 (el 11), 2 o 3, así que un número que
+  // empiece con otro dígito no puede ser de Argentina. Se aceptan espacios, guiones y paréntesis.
+  function telefonoDiezDigitos(raw) {
+    return /^[123]\d{9}$/.test(String(raw || '').replace(/\D/g, ''));
   }
 
   // Nombre y apellido juntos: al menos dos palabras y cada parte entra en la base (60).
@@ -122,11 +124,11 @@
       msgReq: 'Ingresá el teléfono.',
       msgFormato: 'Escribí el teléfono con 10 dígitos, sin 0 ni 15 (ej: 11 4444-5555).'
     },
-    // Teléfono del formulario público: el cliente escribe el número COMPLETO (con 549 y característica).
-    numeroCompleto: {
-      req: true, max: 20, test: /^[\d\s()+.-]+$/, fn: telefonoCompleto,
+    // Teléfono del formulario público: característica de Argentina + resto del número (10 dígitos, sin 549).
+    numeroCliente: {
+      req: true, max: 20, test: /^[\d\s()+.-]+$/, fn: telefonoDiezDigitos,
       msgReq: 'Ingresá el teléfono.',
-      msgFormato: 'Escribí el número completo con 549 y la característica, sin 0 ni 15 (ej: 549 11 4444-5555).'
+      msgFormato: 'Escribí la característica de Argentina y el número, sin 0, sin 15 y sin 549 (ej: 3562 45-3598).'
     },
     dni: {
       req: true, test: /^[1-9]\d{6,7}$/,
@@ -178,7 +180,7 @@
     validarTodo: validarTodo,
     normalizarTelefono: normalizarTelefono,
     telefonoValido: telefonoValido,
-    telefonoCompleto: telefonoCompleto,
+    telefonoDiezDigitos: telefonoDiezDigitos,
     partirNombre: partirNombre
   };
 })(window);

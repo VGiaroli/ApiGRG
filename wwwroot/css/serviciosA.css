@@ -436,3 +436,20 @@
     background: #f0faf4;
     border-color: #198754;
 }
+
+/* Bootstrap apaga todos los .btn que están dentro de un <fieldset disabled> (pointer-events: none),
+   y el modo "ver" del modal usa uno. Este botón es un link para escribirle al cliente: tiene que
+   seguir funcionando. Solo queda apagado cuando el teléfono no sirve (clase .disabled). */
+fieldset:disabled .btn-wsp-icono:not(.disabled) {
+    pointer-events: auto;
+    opacity: 1;
+    color: #198754;
+    background-color: #ffffff;
+    border-color: #198754;
+}
+
+fieldset:disabled .btn-wsp-icono:not(.disabled):hover,
+fieldset:disabled .btn-wsp-icono:not(.disabled):focus-visible {
+    background-color: #f0faf4;
+    border-color: #198754;
+}
